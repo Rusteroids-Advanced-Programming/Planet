@@ -1,3 +1,7 @@
+//! # The 'Handle Sunrays' module
+//! 
+//! This module contains the 'RusteroidAI' implementation of handling received sunrays.
+
 use crate::ai::planet_ai::RusteroidAI;
 use crate::ai::utils::{get_charged_cells_num, handle_rocket_creation_result};
 use crate::planet_logging::{
@@ -9,6 +13,15 @@ use common_game::components::resource::{Combinator, Generator};
 use common_game::components::sunray::Sunray;
 
 impl RusteroidAI {
+
+    /// This method handles the received sunray. Charges an empty EnergyCell if available.
+    /// If no empty EnergyCells, tries to build a rocket.
+    /// 
+    /// # Parameters
+    /// - 'state': Current planet state (energy, rockets, etc.)
+    /// - '_generator': Resource generator with planets basic recipes
+    /// - '_combinator': Combines resources using planets complex recipes
+    /// - 'sunray': Contains the Sunray sent to the planet
     pub(crate) fn handle_sunray_impl(
         &mut self,
         state: &mut PlanetState,
@@ -23,14 +36,16 @@ impl RusteroidAI {
             Some(self.sunray_count),
             None,
         );
-
+        
+        // Checks if the planet is stopped
         if self.stopped {
             send_stopped_log_to_orchestrator(self);
             return;
         }
-
+        
         self.sunray_count += 1;
         // println!("Received Sunray {}", self.sunray_count);
+        // Charges an empty cell with a sunray if one is available
         let opt_sunray = state.charge_cell(sunray);
 
         match opt_sunray {
@@ -52,8 +67,10 @@ impl RusteroidAI {
         //
         //     }
         // }
-
+        
+        // Checks if the planet does not have a rocket
         if !state.has_rocket() {
+            // If not, build one
             let (_, i) = state.full_cell().unwrap();
             let res = state.build_rocket(i);
             handle_rocket_creation_result(res);

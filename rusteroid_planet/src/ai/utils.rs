@@ -1,13 +1,28 @@
+//! # The 'Utils' module
+//!
+//! This module contains implementation of utilities used by the Rusteroid planet.
+
 use common_game::components::energy_cell::EnergyCell;
 use common_game::components::planet::PlanetState;
 use common_game::components::resource::{BasicResource, BasicResourceType, Generator};
 
+/// Prints error message if rocket creation fails.
+///
+/// # Parameters
+/// - 'res': Contains the result of rocket creation
 pub(crate) fn handle_rocket_creation_result(res: Result<(), String>) {
     if let Err(e) = res {
         println!("Rocket creation error: {}", e);
     }
 }
 
+/// Gets amount of charged EnergyCells of the planet.
+///
+/// # Parameters
+/// - 'state': Current state of the planet (energy, rockets, etc.)
+///
+/// # Returns
+/// - 'count' amount of charged EnergyCells
 pub(crate) fn get_charged_cells_num(state: &PlanetState) -> usize {
     let mut count = 0;
     let iter = state.cells_iter();
@@ -19,6 +34,16 @@ pub(crate) fn get_charged_cells_num(state: &PlanetState) -> usize {
     count
 }
 
+/// Generates basic resource.
+///
+/// # Parameters
+/// - 'generator': Resource generator with planets basic recipes
+/// - 'basic_resource_type': Defines the type of basic resource to be generated
+/// - 'cell': Charged EnergyCell used in the generation process
+///
+/// # Returns
+/// - 'Some(BasicResource)' if basic resource successfully generated
+/// - 'None' if not
 pub fn gen_basic_resource(
     generator: &Generator,
     basic_resource_type: BasicResourceType,
@@ -26,6 +51,7 @@ pub fn gen_basic_resource(
 ) -> Option<BasicResource> {
     let result: Option<BasicResource>;
 
+    // Tries to generate the given resource, returns None if fails
     match basic_resource_type {
         BasicResourceType::Oxygen => {
             let res = generator.make_oxygen(cell);
